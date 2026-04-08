@@ -17,7 +17,7 @@ def load_data():
 
 df = load_data()
 
-feature_cols = ["win_pct", "seed", "ppg", "oppg", "srs", "point_diff"]
+feature_cols = ["win_pct", "seed", "ppg", "oppg", "point_diff"]
 
 
 # -------------------------
@@ -210,14 +210,13 @@ if mode == "Forward Prediction":
 
     with col2:
         oppg = st.number_input("Opponent Points Per Game (OPPG)", min_value=90.0, max_value=130.0, value=108.0, step=0.1)
-        srs = st.number_input("SRS", min_value=-15.0, max_value=15.0, value=3.0, step=0.1)
         point_diff = st.number_input("Point Differential", min_value=-20.0, max_value=20.0, value=4.0, step=0.1)
 
         st.markdown("**Recommended ranges**")
-        st.caption("Win %: 35–75 | Seed: 1–10 | PPG: 105–122 | OPPG: 102–118 | SRS: -8 to 10 | Point Differential: -10 to 12")
+        st.caption("Win %: 35–75 | Seed: 1–10 | PPG: 105–122 | OPPG: 102–118 | Point Differential: -10 to 12")
 
     if st.button("Run Prediction", use_container_width=True):
-        input_df = pd.DataFrame([[win_pct, seed, ppg, oppg, srs, point_diff]], columns=feature_cols)
+        input_df = pd.DataFrame([[win_pct, seed, ppg, oppg, point_diff]], columns=feature_cols)
 
         score_pred = float(score_model.predict(input_df)[0])
         playoff_prob = float(playoff_model.predict_proba(input_df)[0][1])
@@ -247,7 +246,7 @@ if mode == "Forward Prediction":
         st.info(
             f"This team profile looks like a **{score_label(score_pred).lower()}**. "
             f"With a **{win_pct_percent}% win rate**, **seed {seed}**, **{ppg:.1f} PPG**, **{oppg:.1f} OPPG**, "
-            f"**SRS {srs:.1f}**, and **point differential {point_diff:.1f}**, the model estimates a "
+            f"and **point differential {point_diff:.1f}**, the model estimates a "
             f"**{round(playoff_prob * 100, 1)}% chance** of making the playoffs."
         )
 
@@ -300,7 +299,6 @@ else:
             avg_seed = similar["seed"].mean()
             avg_ppg = similar["ppg"].mean()
             avg_oppg = similar["oppg"].mean()
-            avg_srs = similar["srs"].mean()
             avg_point_diff = similar["point_diff"].mean()
 
             st.markdown("### Estimated Profile Needed")
@@ -308,24 +306,23 @@ else:
             r1, r2, r3 = st.columns(3)
             r1.metric("Estimated Win %", f"{round(avg_win_pct * 100, 1)}%")
             r2.metric("Estimated Seed", f"{round(avg_seed, 1)}")
-            r3.metric("Estimated SRS", f"{round(avg_srs, 2)}")
+            r3.metric("Point Differential", f"{round(avg_point_diff, 2)}")
 
-            r4, r5, r6 = st.columns(3)
+            r4, r5 = st.columns(2)
             r4.metric("Estimated PPG", f"{round(avg_ppg, 1)}")
             r5.metric("Estimated OPPG", f"{round(avg_oppg, 1)}")
-            r6.metric("Point Differential", f"{round(avg_point_diff, 2)}")
 
             st.markdown("### What This Means")
             st.info(
                 f"To **{desired_outcome.lower()}** in the **{selected_conf}** scope, teams have typically had "
                 f"about a **{round(avg_win_pct * 100, 1)}% win rate**, around a **{round(avg_seed, 1)} seed**, "
-                f"roughly **{round(avg_ppg, 1)} PPG**, **{round(avg_oppg, 1)} OPPG**, **SRS {round(avg_srs, 2)}**, "
+                f"roughly **{round(avg_ppg, 1)} PPG**, **{round(avg_oppg, 1)} OPPG**, "
                 f"and **point differential {round(avg_point_diff, 2)}**."
             )
 
             st.markdown("### Example Teams That Reached This Level")
             example_cols = [
-                "season", "team", "seed", "win_pct", "ppg", "oppg", "srs", "point_diff", "playoff_success_score"
+                "season", "team", "seed", "win_pct", "ppg", "oppg", "point_diff", "playoff_success_score"
             ]
             st.dataframe(
                 similar[example_cols].sort_values(["season", "team"]).reset_index(drop=True),
@@ -339,9 +336,6 @@ st.markdown("---")
 
 with st.expander("Metric Explanations"):
     st.markdown("""
-**SRS (Simple Rating System)**  
-SRS combines scoring margin and strength of schedule. Higher SRS usually means a stronger team.
-
 **Point Differential**  
 Average scoring margin: points scored minus points allowed. Positive is better.
 
@@ -360,13 +354,6 @@ with st.expander("Quick Range Guide"):
 - 50–59% → solid playoff team
 - 40–49% → fringe playoff / play-in
 - below 40% → below-average profile
-
-**SRS**
-- 8+ → elite
-- 4 to 7.9 → strong contender
-- 1 to 3.9 → solid playoff team
-- 0 to 0.9 → fringe playoff team
-- below 0 → below-average team
 
 **Point Differential**
 - 8+ → dominant
