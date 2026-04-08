@@ -1,0 +1,31 @@
+season,team,conference,actual_score,predicted_score,predicted_score_round
+2022-23,Charlotte Hornets,East,0,0.0,0
+2020-21,Los Angeles Clippers,West,4,3.8554334554334546,4
+2023-24,San Antonio Spurs,West,0,0.0,0
+2022-23,Phoenix Suns,West,3,2.436358813700918,2
+2022-23,Memphis Grizzlies,West,2,3.4560381840381833,3
+2021-22,Boston Celtics,East,5,3.4900873015873013,3
+2022-23,New York Knicks,East,3,2.6165175438596493,3
+2024-25,Golden State Warriors,West,3,2.395405516997622,2
+2022-23,Toronto Raptors,East,1,1.751716931216931,2
+2022-23,Minnesota Timberwolves,West,2,1.7546111111111116,2
+2023-24,Phoenix Suns,West,2,2.7172635756056818,3
+2020-21,Cleveland Cavaliers,East,0,0.0,0
+2021-22,Brooklyn Nets,East,2,2.652119047619048,3
+2020-21,Charlotte Hornets,East,1,1.6824074074074071,2
+2020-21,Dallas Mavericks,West,2,2.5955016708437757,3
+2021-22,Sacramento Kings,West,0,0.0,0
+2023-24,Detroit Pistons,East,0,0.0,0
+2022-23,Chicago Bulls,East,1,1.5850820105820107,2
+2021-22,Los Angeles Lakers,West,0,0.0,0
+2024-25,Philadelphia 76ers,East,0,0.0,0
+2020-21,Houston Rockets,West,0,0.0,0
+2024-25,Atlanta Hawks,East,1,2.044777777777778,2
+2020-21,Sacramento Kings,West,0,0.0,0
+2024-25,Chicago Bulls,East,1,1.3789722222222223,1
+2024-25,Brooklyn Nets,East,0,0.0,0
+2024-25,Phoenix Suns,West,0,0.0,0
+2023-24,Los Angeles Clippers,West,0,3.4129370872791918,3
+2024-25,Sacramento Kings,West,1,1.1519444444444442,1
+2021-22,Phoenix Suns,West,5,3.7459179894179897,4
+2021-22,Miami Heat,East,4,3.8696327838827846,4
