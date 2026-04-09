@@ -17,7 +17,7 @@ def load_data():
 
 df = load_data()
 
-feature_cols = ["win_pct", "seed", "ppg", "oppg", "point_diff"]
+feature_cols = ["win_pct", "seed", "ppg", "oppg"]
 
 
 # -------------------------
@@ -28,19 +28,17 @@ st.markdown("""
 .main-title {
     font-size: 2.4rem;
     font-weight: 800;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.15rem;
 }
 .subtitle {
     font-size: 1rem;
     color: #666666;
-    margin-bottom: 1.5rem;
-}
-.section-card {
-    background-color: #f8f9fa;
-    padding: 1rem 1.2rem;
-    border-radius: 14px;
     margin-bottom: 1rem;
-    border: 1px solid #e9ecef;
+}
+.helper-text {
+    font-size: 0.95rem;
+    color: #dbeafe;
+    margin-top: 0.2rem;
 }
 .badge {
     display: inline-block;
@@ -57,6 +55,9 @@ st.markdown("""
     color:#666666;
     font-size:0.9rem;
 }
+div.stButton > button {
+    width: 100%;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -64,6 +65,7 @@ st.markdown("""
 # -------------------------
 # HELPERS
 # -------------------------
+@st.cache_resource
 def build_models(dataframe):
     X = dataframe[feature_cols]
 
@@ -181,7 +183,17 @@ nn = models["nn"]
 # FORWARD MODE
 # =========================
 if mode == "Forward Prediction":
-    st.markdown('<div class="section-card"><h3>Forward Prediction</h3><div class="small-note">Enter a team profile, then run the model.</div></div>', unsafe_allow_html=True)
+    st.markdown("### Forward Prediction")
+    st.markdown(
+        """
+        <div style="background:#0f172a;padding:0.75rem 1rem;border-radius:12px;margin-bottom:1rem;">
+            <div class="helper-text">
+                Enter a team profile, then press <b>Run Prediction</b>.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     col1, col2 = st.columns(2)
 
@@ -206,17 +218,18 @@ if mode == "Forward Prediction":
             win_pct_percent = round(win_pct * 100)
 
         seed = st.number_input("Seed", min_value=1, max_value=15, value=4, step=1)
-        ppg = st.number_input("Points Per Game (PPG)", min_value=90.0, max_value=130.0, value=112.0, step=0.1)
 
     with col2:
+        ppg = st.number_input("Points Per Game (PPG)", min_value=90.0, max_value=130.0, value=112.0, step=0.1)
         oppg = st.number_input("Opponent Points Per Game (OPPG)", min_value=90.0, max_value=130.0, value=108.0, step=0.1)
-        point_diff = st.number_input("Point Differential", min_value=-20.0, max_value=20.0, value=4.0, step=0.1)
 
         st.markdown("**Recommended ranges**")
-        st.caption("Win %: 35–75 | Seed: 1–10 | PPG: 105–122 | OPPG: 102–118 | Point Differential: -10 to 12")
+        st.caption("Win %: 35–75 | Seed: 1–10 | PPG: 105–122 | OPPG: 102–118")
 
-    if st.button("Run Prediction", use_container_width=True):
-        input_df = pd.DataFrame([[win_pct, seed, ppg, oppg, point_diff]], columns=feature_cols)
+    run_forward = st.button("Run Prediction")
+
+    if run_forward:
+        input_df = pd.DataFrame([[win_pct, seed, ppg, oppg]], columns=feature_cols)
 
         score_pred = float(score_model.predict(input_df)[0])
         playoff_prob = float(playoff_model.predict_proba(input_df)[0][1])
@@ -245,8 +258,8 @@ if mode == "Forward Prediction":
         st.markdown("### What This Means")
         st.info(
             f"This team profile looks like a **{score_label(score_pred).lower()}**. "
-            f"With a **{win_pct_percent}% win rate**, **seed {seed}**, **{ppg:.1f} PPG**, **{oppg:.1f} OPPG**, "
-            f"and **point differential {point_diff:.1f}**, the model estimates a "
+            f"With a **{win_pct_percent}% win rate**, **seed {seed}**, **{ppg:.1f} PPG**, "
+            f"and **{oppg:.1f} OPPG**, the model estimates a "
             f"**{round(playoff_prob * 100, 1)}% chance** of making the playoffs."
         )
 
@@ -275,7 +288,17 @@ if mode == "Forward Prediction":
 # REVERSE MODE
 # =========================
 else:
-    st.markdown('<div class="section-card"><h3>Reverse Prediction</h3><div class="small-note">Choose a target playoff outcome and estimate the profile usually needed.</div></div>', unsafe_allow_html=True)
+    st.markdown("### Reverse Prediction")
+    st.markdown(
+        """
+        <div style="background:#0f172a;padding:0.75rem 1rem;border-radius:12px;margin-bottom:1rem;">
+            <div class="helper-text">
+                Choose a playoff goal, then press <b>Run Reverse Prediction</b>.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     desired_outcome = st.selectbox(
         "Choose a playoff goal",
@@ -288,7 +311,9 @@ else:
         ],
     )
 
-    if st.button("Run Reverse Prediction", use_container_width=True):
+    run_reverse = st.button("Run Reverse Prediction")
+
+    if run_reverse:
         min_score = outcome_min_score(desired_outcome)
         similar = filtered_df[filtered_df["playoff_success_score"] >= min_score].copy()
 
@@ -299,30 +324,25 @@ else:
             avg_seed = similar["seed"].mean()
             avg_ppg = similar["ppg"].mean()
             avg_oppg = similar["oppg"].mean()
-            avg_point_diff = similar["point_diff"].mean()
 
             st.markdown("### Estimated Profile Needed")
 
-            r1, r2, r3 = st.columns(3)
+            r1, r2, r3, r4 = st.columns(4)
             r1.metric("Estimated Win %", f"{round(avg_win_pct * 100, 1)}%")
             r2.metric("Estimated Seed", f"{round(avg_seed, 1)}")
-            r3.metric("Point Differential", f"{round(avg_point_diff, 2)}")
-
-            r4, r5 = st.columns(2)
-            r4.metric("Estimated PPG", f"{round(avg_ppg, 1)}")
-            r5.metric("Estimated OPPG", f"{round(avg_oppg, 1)}")
+            r3.metric("Estimated PPG", f"{round(avg_ppg, 1)}")
+            r4.metric("Estimated OPPG", f"{round(avg_oppg, 1)}")
 
             st.markdown("### What This Means")
             st.info(
                 f"To **{desired_outcome.lower()}** in the **{selected_conf}** scope, teams have typically had "
                 f"about a **{round(avg_win_pct * 100, 1)}% win rate**, around a **{round(avg_seed, 1)} seed**, "
-                f"roughly **{round(avg_ppg, 1)} PPG**, **{round(avg_oppg, 1)} OPPG**, "
-                f"and **point differential {round(avg_point_diff, 2)}**."
+                f"roughly **{round(avg_ppg, 1)} PPG**, and **{round(avg_oppg, 1)} OPPG**."
             )
 
             st.markdown("### Example Teams That Reached This Level")
             example_cols = [
-                "season", "team", "seed", "win_pct", "ppg", "oppg", "point_diff", "playoff_success_score"
+                "season", "team", "seed", "win_pct", "ppg", "oppg", "playoff_success_score"
             ]
             st.dataframe(
                 similar[example_cols].sort_values(["season", "team"]).reset_index(drop=True),
@@ -336,14 +356,17 @@ st.markdown("---")
 
 with st.expander("Metric Explanations"):
     st.markdown("""
-**Point Differential**  
-Average scoring margin: points scored minus points allowed. Positive is better.
-
 **Win %**  
 Regular-season win percentage. Higher values usually improve playoff chances.
 
 **Seed**  
 Conference playoff position. Lower numbers are better.
+
+**PPG**  
+Average points scored per game.
+
+**OPPG**  
+Average points allowed per game.
 """)
 
 with st.expander("Quick Range Guide"):
@@ -354,13 +377,6 @@ with st.expander("Quick Range Guide"):
 - 50–59% → solid playoff team
 - 40–49% → fringe playoff / play-in
 - below 40% → below-average profile
-
-**Point Differential**
-- 8+ → dominant
-- 4 to 7.9 → strong
-- 1 to 3.9 → competitive
-- 0 to 0.9 → borderline positive
-- below 0 → being outscored
 
 **Playoff Success Score**
 - 0 → missed playoffs
